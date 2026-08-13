@@ -4,119 +4,207 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Language Detection</title>
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:Arial,Helvetica,sans-serif;
-}
-
-body{
-    background:linear-gradient(135deg,#4F46E5,#2563EB);
-    height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-}
-
-.container{
-    width:95%;
-    max-width:700px;
-    background:#fff;
-    border-radius:18px;
-    padding:30px;
-    box-shadow:0 20px 40px rgba(0,0,0,.2);
-}
-
-h1{
-    text-align:center;
-    margin-bottom:10px;
-    color:#333;
-}
-
-p{
-    text-align:center;
-    color:#666;
-    margin-bottom:25px;
-}
-
-textarea{
-    width:100%;
-    height:180px;
-    resize:none;
-    border:2px solid #ddd;
-    border-radius:10px;
-    padding:15px;
-    font-size:16px;
-    outline:none;
-    transition:.3s;
-}
-
-textarea:focus{
-    border-color:#2563EB;
-}
-
-button{
-    width:100%;
-    margin-top:20px;
-    padding:15px;
-    border:none;
-    border-radius:10px;
-    background:#2563EB;
-    color:white;
-    font-size:18px;
-    cursor:pointer;
-    transition:.3s;
-}
-
-button:hover{
-    background:#1E40AF;
-}
-
-.loader{
-    display:none;
-    margin:20px auto;
-    width:45px;
-    height:45px;
-    border:5px solid #ddd;
-    border-top:5px solid #2563EB;
-    border-radius:50%;
-    animation:spin 1s linear infinite;
-}
-
-@keyframes spin{
-    100%{
-        transform:rotate(360deg);
+    :root{
+        --bg: #0f1b18;
+        --panel: #16241f;
+        --panel-2: #1f322b;
+        --line: #2c443b;
+        --ink: #f2ede3;
+        --ink-dim: #93a89d;
+        --gold: #d4a94a;
+        --rose: #c97155;
     }
-}
 
-.result{
-    display:none;
-    margin-top:25px;
-    background:#F4F7FF;
-    padding:20px;
-    border-radius:10px;
-}
+    *{ margin:0; padding:0; box-sizing:border-box; }
 
-.result h2{
-    color:#2563EB;
-    margin-bottom:15px;
-}
+    body{
+        font-family:'Inter', sans-serif;
+        background: var(--bg);
+        background-image: radial-gradient(ellipse 800px 400px at 50% -15%, rgba(212,169,74,0.10), transparent);
+        min-height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        padding: 40px 18px;
+        color: var(--ink);
+    }
 
-.row{
-    display:flex;
-    justify-content:space-between;
-    margin:12px 0;
-    font-size:18px;
-}
+    .container{
+        width:100%;
+        max-width:640px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius:16px;
+        padding:38px 36px 32px;
+        box-shadow: 0 30px 60px -25px rgba(0,0,0,.55);
+    }
 
-.error{
-    color:red;
-    margin-top:15px;
-    text-align:center;
-}
+    .eyebrow{
+        font-family:'IBM Plex Mono', monospace;
+        font-size:11px;
+        letter-spacing:.13em;
+        text-transform:uppercase;
+        color: var(--gold);
+        margin-bottom:12px;
+    }
+
+    h1{
+        font-family:'Zilla Slab', serif;
+        font-weight:600;
+        font-size:30px;
+        letter-spacing:-.01em;
+        margin-bottom:8px;
+    }
+
+    p.sub{
+        color: var(--ink-dim);
+        font-size:14.5px;
+        line-height:1.55;
+        max-width:48ch;
+        margin-bottom:26px;
+    }
+
+    /* --- Script strip: the signature element --- */
+    .script-strip{
+        display:flex;
+        flex-wrap:wrap;
+        gap:8px;
+        margin-bottom:26px;
+    }
+
+    .glyph{
+        font-family:'Zilla Slab', serif;
+        font-size:15px;
+        padding:7px 12px;
+        border-radius:8px;
+        border:1px solid var(--line);
+        color: var(--ink-dim);
+        background: var(--panel-2);
+        opacity:.55;
+        transform: scale(1);
+        transition: opacity .5s ease, transform .5s cubic-bezier(.22,1,.36,1), border-color .5s ease, color .5s ease, background .5s ease;
+    }
+
+    .glyph.active{
+        opacity:1;
+        transform: scale(1.12);
+        color: var(--bg);
+        background: linear-gradient(135deg, var(--gold), var(--rose));
+        border-color: transparent;
+        font-weight:600;
+    }
+
+    textarea{
+        width:100%;
+        height:150px;
+        resize:vertical;
+        background: var(--panel-2);
+        border:1px solid var(--line);
+        border-radius:10px;
+        padding:15px 16px;
+        font-family:'Inter', sans-serif;
+        font-size:15.5px;
+        line-height:1.5;
+        color: var(--ink);
+        outline:none;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    textarea::placeholder{ color:#5c6f66; }
+
+    textarea:focus{
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(212,169,74,.18);
+    }
+
+    button{
+        width:100%;
+        margin-top:18px;
+        padding:14px;
+        border:none;
+        border-radius:10px;
+        background: linear-gradient(135deg, var(--gold), var(--rose));
+        color: var(--bg);
+        font-family:'Inter', sans-serif;
+        font-weight:600;
+        font-size:15.5px;
+        cursor:pointer;
+        transition: transform .12s ease, box-shadow .12s ease, opacity .2s ease;
+    }
+
+    button:hover{
+        transform: translateY(-1px);
+        box-shadow: 0 10px 24px -10px rgba(212,169,74,.45);
+    }
+
+    button:active{ transform: translateY(0); }
+
+    button:disabled{
+        opacity:.55;
+        cursor:default;
+        transform:none;
+        box-shadow:none;
+    }
+
+    .loader{
+        display:none;
+        margin:22px auto 0;
+        width:34px;
+        height:34px;
+        border:3px solid var(--line);
+        border-top:3px solid var(--gold);
+        border-radius:50%;
+        animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin{ 100%{ transform:rotate(360deg); } }
+
+    .result{
+        display:none;
+        margin-top:22px;
+        background: var(--panel-2);
+        border:1px solid var(--line);
+        border-radius:10px;
+        padding:20px 22px;
+    }
+
+    .result h2{
+        font-family:'Zilla Slab', serif;
+        font-weight:600;
+        font-size:17px;
+        color: var(--gold);
+        margin-bottom:14px;
+    }
+
+    .row{
+        display:flex;
+        justify-content:space-between;
+        align-items:baseline;
+        margin:10px 0;
+        font-size:16.5px;
+    }
+
+    .row strong{ color: var(--ink-dim); font-weight:500; font-size:13.5px; letter-spacing:.03em; text-transform:uppercase; }
+
+    .row span{ font-family:'Zilla Slab', serif; font-size:19px; }
+
+    #confidence{ font-family:'IBM Plex Mono', monospace; font-size:15px; }
+
+    .error{
+        display:none;
+        color: var(--rose);
+        margin-top:16px;
+        text-align:center;
+        font-size:14px;
+    }
+
+    @media (max-width:480px){
+        .container{ padding:28px 22px 26px; }
+        h1{ font-size:25px; }
+    }
 </style>
 </head>
 
@@ -124,99 +212,135 @@ button:hover{
 
 <div class="container">
 
-<h1>🌍 Language Detection</h1>
+    <div class="eyebrow">Language Detection · char n-gram + logistic regression</div>
+    <h1>What language is this?</h1>
+    <p class="sub">Type or paste a sentence. The model looks at character patterns and points to the closest match on the strip below.</p>
 
-<p>Enter any sentence to detect its language.</p>
+    <div class="script-strip" id="scriptStrip">
+        <span class="glyph" data-lang="english">Aa</span>
+        <span class="glyph" data-lang="spanish">Ññ</span>
+        <span class="glyph" data-lang="french">Éé</span>
+        <span class="glyph" data-lang="german">Ää</span>
+        <span class="glyph" data-lang="portuguese">Ãã</span>
+        <span class="glyph" data-lang="italian">Àà</span>
+        <span class="glyph" data-lang="russian">Аб</span>
+        <span class="glyph" data-lang="greek">Αβ</span>
+        <span class="glyph" data-lang="arabic">اب</span>
+        <span class="glyph" data-lang="hindi">अआ</span>
+        <span class="glyph" data-lang="chinese">汉字</span>
+        <span class="glyph" data-lang="japanese">あア</span>
+        <span class="glyph" data-lang="korean">한글</span>
+    </div>
 
-<textarea id="text" placeholder="Type something here..."></textarea>
+    <textarea id="text" placeholder="Type something here…"></textarea>
 
-<button onclick="predictLanguage()">
-Detect Language
-</button>
+    <button id="detectBtn" onclick="predictLanguage()">Detect language</button>
 
-<div class="loader" id="loader"></div>
+    <div class="loader" id="loader"></div>
 
-<div class="error" id="error"></div>
+    <div class="error" id="error"></div>
 
-<div class="result" id="result">
-
-<h2>Prediction</h2>
-
-<div class="row">
-<strong>Language</strong>
-<span id="language"></span>
-</div>
-
-<div class="row">
-<strong>Confidence</strong>
-<span id="confidence"></span>
-</div>
-
-</div>
+    <div class="result" id="result">
+        <h2>Prediction</h2>
+        <div class="row">
+            <strong>Language</strong>
+            <span id="language"></span>
+        </div>
+        <div class="row">
+            <strong>Confidence</strong>
+            <span id="confidence"></span>
+        </div>
+    </div>
 
 </div>
 
 <script>
 
+function highlightGlyph(languageName){
+    const glyphs = document.querySelectorAll(".glyph");
+    let matched = false;
+    const target = (languageName || "").toLowerCase();
+
+    glyphs.forEach(g => {
+        if (target.includes(g.dataset.lang)) {
+            g.classList.add("active");
+            matched = true;
+        } else {
+            g.classList.remove("active");
+        }
+    });
+
+    return matched;
+}
+
+function clearGlyphs(){
+    document.querySelectorAll(".glyph").forEach(g => g.classList.remove("active"));
+}
+
 async function predictLanguage(){
 
-const text=document.getElementById("text").value.trim();
+    const text = document.getElementById("text").value.trim();
 
-const loader=document.getElementById("loader");
-const result=document.getElementById("result");
-const error=document.getElementById("error");
+    const loader = document.getElementById("loader");
+    const result = document.getElementById("result");
+    const error = document.getElementById("error");
+    const btn = document.getElementById("detectBtn");
 
-result.style.display="none";
-error.innerHTML="";
+    result.style.display = "none";
+    error.style.display = "none";
+    error.innerHTML = "";
+    clearGlyphs();
 
-if(text===""){
-    error.innerHTML="Please enter some text.";
-    return;
+    if (text === "") {
+        error.innerHTML = "Please enter some text.";
+        error.style.display = "block";
+        return;
+    }
+
+    btn.disabled = true;
+    loader.style.display = "block";
+
+    try{
+
+        const response = await fetch("http://127.0.0.1:8000/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: text })
+        });
+
+        const data = await response.json();
+
+        loader.style.display = "none";
+        btn.disabled = false;
+
+        if (!response.ok) {
+            error.innerHTML = data.detail || "Something went wrong.";
+            error.style.display = "block";
+            return;
+        }
+
+        document.getElementById("language").innerHTML = data.language;
+        document.getElementById("confidence").innerHTML = (data.confidence * 100).toFixed(2) + " %";
+
+        highlightGlyph(data.language);
+
+        result.style.display = "block";
+
+    }
+    catch(e){
+        loader.style.display = "none";
+        btn.disabled = false;
+        error.innerHTML = "Unable to connect to API.";
+        error.style.display = "block";
+    }
+
 }
 
-loader.style.display="block";
-
-try{
-
-const response=await fetch("http://127.0.0.1:8000/predict",{
-
-method:"POST",
-
-headers:{
-"Content-Type":"application/json"
-},
-
-body:JSON.stringify({
-text:text
-})
-
+document.getElementById("text").addEventListener("keydown", function(e){
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        predictLanguage();
+    }
 });
-
-const data=await response.json();
-
-loader.style.display="none";
-
-if(!response.ok){
-error.innerHTML=data.detail;
-return;
-}
-
-document.getElementById("language").innerHTML=data.language;
-
-document.getElementById("confidence").innerHTML=(data.confidence*100).toFixed(2)+" %";
-
-result.style.display="block";
-
-}
-catch(e){
-
-loader.style.display="none";
-
-error.innerHTML="Unable to connect to API.";
-
-}
-
-}
 
 </script>
 
