@@ -1,6 +1,6 @@
 # Language Detection
 
-A small machine learning project for detecting the language of short text samples.
+A small machine learning project for detecting the language of short text samples , (Train using NLP (TF-IDF and LogisticRegression))
 
 ## Purpose
 
